@@ -22,28 +22,32 @@ def init_database(db_path: str = "anydesk_itsm.db"):
         )
         ''')
         
-        # Inserir dados de exemplo
+        # Inserir dados de exemplo - hostnames correspondem aos aliases AnyDesk
         sample_devices = [
-            ('NOTE-JOAO', 'joao.silva@empresa.com', 'João Silva', 'TI'),
-            ('PC-MARIA', 'maria.santos@empresa.com', 'Maria Santos', 'RH'),
-            ('SERVER-TI01', 'suporte@empresa.com', 'Suporte TI', 'TI'),
-            ('NOTE-PEDRO', 'pedro.oliveira@empresa.com', 'Pedro Oliveira', 'Vendas'),
+            # Dispositivos REGISTRADOS (com alias do AnyDesk)
+            ('NOTE-JOAO', 'joao.silva@empresa.com', 'João Silva', 'TI', 'NOTE-JOAO@ad', '12345'),
+            ('PC-MARIA', 'maria.santos@empresa.com', 'Maria Santos', 'RH', 'PC-MARIA@ad', '12346'),
+            
+            # Dispositivos NÃO REGISTRADOS (sem alias - serão identificados via interpretação)
+            ('NOTE-PEDRO', 'pedro.oliveira@empresa.com', 'Pedro Oliveira', 'Vendas', None, None),
+            ('PC-CARLOS', 'carlos.pereira@empresa.com', 'Carlos Pereira', 'Financeiro', None, None),
         ]
         
-        for hostname, email, name, department in sample_devices:
+        for hostname, email, name, department, alias, anydesk_id in sample_devices:
             cursor.execute('''
-            INSERT OR IGNORE INTO devices 
-            (hostname, user_email, user_name, department, is_active)
-            VALUES (?, ?, ?, ?, ?)
-            ''', (hostname, email, name, department, 1))
+            INSERT OR REPLACE INTO devices 
+            (hostname, user_email, user_name, department, anydesk_alias, anydesk_id, is_active)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''', (hostname, email, name, department, alias, anydesk_id, 1))
         
         conn.commit()
         print(f"✅ Banco de dados inicializado em: {db_path}")
         print("📋 Dispositivos cadastrados:")
         
-        cursor.execute('SELECT hostname, user_email FROM devices WHERE is_active = 1')
+        cursor.execute('SELECT hostname, user_email, anydesk_alias FROM devices WHERE is_active = 1')
         for row in cursor.fetchall():
-            print(f"   - {row[0]} → {row[1]}")
+            status = "✅ REGISTRADO" if row[2] else "❌ NÃO REGISTRADO"
+            print(f"   - {row[0]} → {row[1]} [{status}]")
 
 if __name__ == "__main__":
     init_database()

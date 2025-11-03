@@ -1,3 +1,4 @@
+# src/infrastructure/external/anydesk_client.py
 from datetime import datetime
 from typing import List
 from core.interfaces import IAnyDeskClient
@@ -8,30 +9,24 @@ class AnyDeskClient(IAnyDeskClient):
         self.api_key = api_key
     
     def get_all_devices(self) -> List[AnyDeskDevice]:
-        # Mock data para demonstração
+        # Mock data com aliases no formato hostname@ad
         return [
             AnyDeskDevice(
                 id="12345",
-                alias="NOTE-JOAO@ad",
+                alias="NOTE-JOAO@ad",  # hostname: NOTE-JOAO
                 device_name="Joao-Laptop",
                 last_seen=datetime.now()
             ),
             AnyDeskDevice(
                 id="12346", 
-                alias="PC-MARIA@ad",
-                device_name="Maria-Desktop",
+                alias="PC-MARIA@ad",  # hostname: PC-MARIA
+                device_name="Maria-Desktop", 
                 last_seen=datetime.now()
             ),
             AnyDeskDevice(
                 id="12347",
-                alias="SERVER-TI01@ad", 
+                alias="SERVER-TI01@ad",  # hostname: SERVER-TI01
                 device_name="Server-TI",
-                last_seen=datetime.now()
-            ),
-            AnyDeskDevice(
-                id="12348",
-                alias="NOTE-PEDRO@ad",
-                device_name="Pedro-Notebook",
                 last_seen=datetime.now()
             )
         ]
